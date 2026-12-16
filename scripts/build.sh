@@ -1,12 +1,20 @@
 #!/bin/bash
-# Builds dist/Moge.app. Pass --install to copy it to ~/Applications and open it.
+# Builds dist/Moge.app.
+#   --install  copies it to ~/Applications and opens it
+#   --release  builds for Apple silicon and Intel, and makes dist/Moge.zip
 set -euo pipefail
 cd "$(dirname "$0")/.."
-swift build -c release
+if [ "${1:-}" = "--release" ]; then
+  swift build -c release --arch arm64 --arch x86_64
+  bin=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Moge
+else
+  swift build -c release
+  bin=.build/release/Moge
+fi
 app=dist/Moge.app
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-cp .build/release/Moge "$app/Contents/MacOS/Moge"
+cp "$bin" "$app/Contents/MacOS/Moge"
 cp Resources/emoji.json Resources/emoji-data-LICENSE "$app/Contents/Resources/"
 cat > "$app/Contents/Info.plist" <<'P'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -17,7 +25,7 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleExecutable</key><string>Moge</string>
 <key>CFBundleIconFile</key><string>Moge</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1</string>
+<key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
@@ -42,5 +50,12 @@ if [ "${1:-}" = "--install" ]; then
   rm -rf ~/Applications/Moge.app
   cp -R "$app" ~/Applications/
   open ~/Applications/Moge.app
+fi
+if [ "${1:-}" = "--release" ]; then
+  codesign --verify --deep --strict "$app"
+  rm -f dist/Moge.zip
+  ditto -c -k --sequesterRsrc --keepParent "$app" dist/Moge.zip
+  lipo -archs "$app/Contents/MacOS/Moge"
+  du -h dist/Moge.zip
 fi
 echo "Built $app"

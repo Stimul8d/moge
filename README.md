@@ -22,16 +22,24 @@ Moge sends the words after `/gif` to Klipy. It does not send other text.
 
 Moge is off in Slack, Discord, terminals and code editors. Use the menu to change this for the app in front.
 
-## Build
+## Install
 
-You must have macOS 14 or later and Xcode.
+You must have macOS 14 or later.
 
-1. Run `./scripts/build.sh --install`. This command copies Moge to `~/Applications` and opens it.
-2. Open System Settings, then Privacy & Security, then Accessibility. Turn on Moge.
-3. For GIFs, get a free API key from [Klipy](https://partner.klipy.com). Select "Add Klipy Key" in the Moge menu and paste the key.
+1. [Download Moge.zip](../../releases/latest/download/Moge.zip), open it, and move Moge to Applications.
+2. Open Moge. macOS blocks it the first time, because Apple did not notarize it.
+3. Open System Settings, then Privacy & Security. Scroll down and select Open Anyway.
+4. In Privacy & Security, select Accessibility and turn on Moge.
+5. For GIFs, get a free API key from [Klipy](https://partner.klipy.com). Select "Add Klipy Key" in the Moge menu and paste the key.
 
 Moge must have the Accessibility permission, because it reads the keys that you type. It does not store them.
 It keeps a count of the emoji that you pick, to put them higher in the list.
+
+You can try the emoji list in a browser on [the Moge page](https://stimul8d.github.io/moge/).
+
+## Build
+
+You must have Xcode. Run `./scripts/build.sh --install`. This command copies Moge to `~/Applications` and opens it.
 
 To keep the permission after a rebuild, set `MOGE_SIGN_IDENTITY` to the name of your signing certificate.
 

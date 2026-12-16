@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moge, emoji shortcodes for every Mac app</title>
+<meta name="description" content="A macOS menu bar app that brings Slack-style emoji shortcodes and GIF search to Messages and nearly everywhere else you type.">
+<link rel="icon" href="icon.png">
+<meta property="og:title" content="Moge">
+<meta property="og:description" content="Type the colon. Get the emoji. Slack-style shortcodes in Messages and nearly every other Mac app.">
+<meta property="og:image" content="https://stimul8d.github.io/moge/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #0b0d10;
+    --panel: #15181d;
+    --raised: #1b1f26;
+    --rule: #262b33;
+    --text: #e9ecf1;
+    --dim: #949ba6;
+    --faint: #666d78;
+    --amber: #ffcc29;
+    --red: #f0655a;
+    --strip: 34px;
+    --display: "IBM Plex Sans Condensed", ui-sans-serif, system-ui, sans-serif;
+    --body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --void: #f2f1ee;
+      --panel: #ffffff;
+      --raised: #f7f7f5;
+      --rule: #dedcd6;
+      --text: #14161a;
+      --dim: #5f646c;
+      --faint: #8e939b;
+      --amber: #9a7400;
+      --red: #c8392c;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--void); color: var(--text);
+    font-family: var(--body); font-size: 16px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  ::selection { background: var(--amber); color: var(--void); }
+  :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .mono { font-family: var(--mono); }
+
+  .top { border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .top .wrap { display: flex; align-items: center; gap: 12px; height: 40px; }
+  .top img { width: 22px; height: 22px; }
+  .top b { color: var(--text); font-weight: 600; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1fr 420px; gap: 56px; padding: 76px 0 30px; align-items: start; }
+  h1 {
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(40px, 5.6vw, 66px); line-height: 0.98; letter-spacing: -0.025em;
+    margin: 0 0 22px;
+  }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { font-size: 17.5px; color: var(--dim); margin: 0 0 16px; max-width: 44ch; }
+  .lede b { color: var(--text); font-weight: 500; }
+  .cta { display: flex; gap: 10px; flex-wrap: wrap; margin: 30px 0 14px; }
+  .btn {
+    font-family: var(--mono); font-size: 13px; font-weight: 500; letter-spacing: 0.01em;
+    text-decoration: none; padding: 11px 18px; border: 1px solid var(--text);
+    background: var(--text); color: var(--void); transition: background .15s, color .15s;
+  }
+  .btn:hover { background: transparent; color: var(--text); }
+  .btn.ghost { background: transparent; color: var(--text); border-color: var(--rule); }
+  .btn.ghost:hover { border-color: var(--text); }
+  .specs { font-family: var(--mono); font-size: 12px; color: var(--faint); line-height: 1.9; }
+  .specs a { color: var(--dim); }
+
+  /* Body sections */
+  section { padding: 62px 0; border-top: 1px solid var(--rule); }
+  section > .wrap > h2 {
+    font-family: var(--display); font-weight: 600; font-size: 27px; letter-spacing: -0.015em;
+    margin: 0 0 6px;
+  }
+  .sub { color: var(--dim); margin: 0 0 34px; max-width: 60ch; }
+  .items { display: grid; gap: 2px; }
+  .item { display: grid; grid-template-columns: 210px 1fr; gap: 30px; padding: 18px 0; border-top: 1px solid var(--rule); }
+  .item:first-child { border-top: none; }
+  .item h3 { font-family: var(--display); font-weight: 600; font-size: 17px; margin: 0; letter-spacing: -0.01em; }
+  .item p { margin: 0; color: var(--dim); font-size: 15px; }
+  .item code, .prose code, li code { font-family: var(--mono); font-size: 0.86em; color: var(--text); }
+
+
+
+  .prose { color: var(--dim); font-size: 15px; max-width: 68ch; }
+  .prose b { color: var(--text); font-weight: 500; }
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 22px 0; max-width: 68ch; }
+  ol.steps li { counter-increment: s; position: relative; padding: 0 0 0 34px; margin-bottom: 11px; color: var(--dim); font-size: 15px; }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 1px;
+    font-family: var(--mono); font-size: 11px; color: var(--amber);
+    border: 1px solid var(--rule); border-radius: 50%; width: 21px; height: 21px;
+    display: grid; place-items: center;
+  }
+  pre {
+    font-family: var(--mono); font-size: 13px; line-height: 1.7;
+    background: var(--panel); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; margin: 18px 0; color: var(--text);
+  }
+  pre .c { color: var(--faint); }
+  .warnbox { border-left: 2px solid var(--amber); padding-left: 18px; color: var(--dim); font-size: 15px; max-width: 68ch; }
+
+  footer { border-top: 1px solid var(--rule); padding: 34px 0 70px; }
+  footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  footer a { color: var(--dim); text-decoration-color: var(--rule); }
+  footer .spacer { flex: 1; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 52px; }
+    .item { grid-template-columns: 1fr; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* The demo: the same search as the app, in a message box that works. */
+  .demo { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.25); height: 372px; display: flex; flex-direction: column; justify-content: flex-end; gap: 9px; position: relative; }
+  .msgs { display: flex; flex-direction: column; justify-content: flex-end; gap: 7px; overflow: hidden; flex: 1; }
+  .msg { align-self: flex-end; max-width: 85%; background: #0a7cff; color: #fff; border-radius: 17px; padding: 6px 13px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+  .msg.them { align-self: flex-start; background: var(--raised); color: var(--text); }
+  .msg.big { background: none; font-size: 44px; line-height: 1.15; padding: 0; }
+  .field { position: relative; }
+  .field input { width: 100%; font: 15px var(--body); color: var(--text); background: var(--void); border: 1px solid var(--rule); border-radius: 19px; padding: 8px 15px; outline: none; }
+  .field input:focus { border-color: var(--amber); }
+  .list { position: absolute; left: 10px; bottom: 46px; width: 250px; background: var(--raised); border: 1px solid var(--rule); border-radius: 11px; padding: 5px; box-shadow: 0 10px 30px rgba(0,0,0,.35); z-index: 3; }
+  .list[hidden] { display: none; }
+  .opt { display: flex; align-items: center; gap: 10px; height: 30px; padding: 0 8px; border-radius: 7px; font-size: 13px; cursor: default; white-space: nowrap; overflow: hidden; }
+  .opt span { font-size: 18px; width: 25px; }
+  .opt[aria-selected=true] { background: #0a7cff; color: #fff; }
+  .hint { font-family: var(--mono); font-size: 11.5px; color: var(--faint); margin-top: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap"><img src="icon.png" alt=""><b>moge</b><span>0.1.0</span></div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Type the colon.<br>Get the <em>emoji.</em></h1>
+      <p class="lede">Slack taught your fingers that <code class="mono">:tada:</code> is a party popper.
+        Messages thinks it is a word with colons on.</p>
+      <p class="lede">Moge sits in the menu bar and makes shortcodes work <b>nearly everywhere you type</b>
+        on a Mac. GIFs too.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Stimul8d/moge/releases/latest/download/Moge.zip">Download</a>
+        <a class="btn ghost" href="https://github.com/Stimul8d/moge">Source</a>
+      </div>
+      <div class="specs">
+        universal · macOS 14+ · 472 KB · free, MIT<br>
+        not notarized, <a href="#install">a few extra clicks to open</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="demo">
+        <div class="msgs" id="msgs" aria-live="polite">
+          <div class="msg them">it's done, we got the house!!</div>
+        </div>
+        <div class="field">
+          <div class="list" id="list" role="listbox" aria-label="Matching emoji" hidden></div>
+          <input id="box" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="Try :tada" aria-label="Try a shortcode">
+        </div>
+      </div>
+      <div class="hint">This one works. Type :tada, then Return.</div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p class="sub">All 1,914 emoji, under the names you already know from Slack.</p>
+    <div class="items">
+      <div class="item">
+        <h3>Finds it as you type</h3>
+        <p>A colon and two letters opens a list by the cursor. Arrows to move, Return or Tab to pick, Escape to
+          go away. The ones you use most rise to the top.</p>
+      </div>
+      <div class="item">
+        <h3>Or skips the list</h3>
+        <p>Type the whole thing, <code>:tada:</code>, and it swaps on the second colon.</p>
+      </div>
+      <div class="item">
+        <h3>GIFs</h3>
+        <p><code>/gif facepalm</code> searches Klipy and shows nine. Pick one and it lands in your message, ready to
+          send. You need your own Klipy key, which is free.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>When it keeps quiet</h2>
+    <div class="items">
+      <div class="item">
+        <h3>Times and links</h3>
+        <p>The colon in <code>10:30</code> is not an emoji, and neither is the one in <code>https:</code>.</p>
+      </div>
+      <div class="item">
+        <h3>Apps with their own</h3>
+        <p>It is off in Slack, Discord, the common terminals and code editors until you switch it on from the menu.</p>
+      </div>
+      <div class="item">
+        <h3>Return, while you pick a GIF</h3>
+        <p>It holds on to the key, because nobody needs to receive the words “/gif awkward silence”.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>It reads your keys. Here is what it does with them</h2>
+    <p class="prose">Spotting a colon means seeing what you type, which is why macOS makes you grant it Accessibility.
+      <b>Nothing you type is stored.</b> It keeps a count of which emoji you pick, on your Mac, to sort the list.
+      It only goes online for <code>/gif</code>, and then only the words after it go to Klipy. The
+      <a href="https://github.com/Stimul8d/moge/tree/main/Sources">source</a> is short enough to check.</p>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Installing</h2>
+    <p class="warnbox">Moge is signed but not notarized with a paid Apple Developer certificate, so macOS will refuse it
+      the first time.</p>
+    <ol class="steps">
+      <li>Unzip and drag <code>Moge.app</code> to Applications.</li>
+      <li>Open it once and let macOS refuse.</li>
+      <li>System Settings, Privacy &amp; Security, scroll down, <b>Open Anyway</b>.</li>
+      <li>In the same place, open Accessibility and turn on <b>Moge</b>. The face in the menu bar goes solid when it is ready.</li>
+      <li>For GIFs, get a key from <a href="https://partner.klipy.com">Klipy</a> and choose Add Klipy Key in the menu.</li>
+    </ol>
+    <p class="prose">Or build it yourself with Xcode installed:</p>
+    <pre>git clone https://github.com/Stimul8d/moge.git
+cd moge
+./scripts/build.sh --install</pre>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>MIT</span>
+    <span>by <a href="https://github.com/Stimul8d">Stimul8d</a></span>
+    <span><a href="https://github.com/Stimul8d/moge">github.com/Stimul8d/moge</a></span>
+    <span class="spacer"></span>
+    <span>emoji names from <a href="https://github.com/iamcal/emoji-data">emoji-data</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var box = document.getElementById('box'), list = document.getElementById('list'), msgs = document.getElementById('msgs');
+  var all = [], names = {}, hits = [], sel = 0;
+  fetch('emoji.json').then(function (r) { return r.json(); }).then(function (d) {
+    all = d;
+    d.forEach(function (e) { e.names.forEach(function (n) { if (!names[n]) names[n] = e.emoji; }); });
+    update();
+  });
+
+  function rank(n, q) {
+    return n === q ? 0 : n.indexOf(q) === 0 ? 1 : n.indexOf('_' + q) > 0 || n.indexOf('-' + q) > 0 ? 2 : 9;
+  }
+  function search(q) {
+    var out = [];
+    all.forEach(function (e, i) {
+      var best = null;
+      e.names.forEach(function (n) {
+        var r = rank(n, q);
+        if (r < 9 && (!best || r < best.r || (r === best.r && n.length < best.n.length))) best = { e: e.emoji, n: n, r: r, i: i };
+      });
+      if (best) out.push(best);
+    });
+    return out.sort(function (a, b) { return a.r - b.r || a.n.length - b.n.length || a.i - b.i; }).slice(0, 6);
+  }
+  // The shortcode being typed just before the caret. A colon after a letter or digit does not count.
+  function code() {
+    return /(?:^|[^A-Za-z0-9:]):([A-Za-z0-9_+-]{2,})$/.exec(box.value.slice(0, box.selectionStart));
+  }
+  function swap(length, emoji) {
+    var at = box.selectionStart, start = at - length;
+    box.value = box.value.slice(0, start) + emoji + box.value.slice(at);
+    box.selectionStart = box.selectionEnd = start + emoji.length;
+    close();
+  }
+  function close() { hits = []; draw(); }
+  function draw() {
+    list.hidden = !hits.length;
+    list.textContent = '';
+    hits.forEach(function (h, i) {
+      var row = document.createElement('div'), pic = document.createElement('span');
+      row.className = 'opt';
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', i === sel);
+      pic.textContent = h.e;
+      row.append(pic, ':' + h.n + ':');
+      row.onmousedown = function (ev) { ev.preventDefault(); pick(i); };
+      list.append(row);
+    });
+  }
+  function pick(i) { var m = code(); if (m) swap(m[1].length + 1, hits[i].e); }
+  function update() {
+    var full = /(?:^|[^A-Za-z0-9:]):([A-Za-z0-9_+-]+):$/.exec(box.value.slice(0, box.selectionStart));
+    if (full && names[full[1].toLowerCase()]) return swap(full[1].length + 2, names[full[1].toLowerCase()]);
+    var m = code();
+    hits = m ? search(m[1].toLowerCase()) : [];
+    sel = 0;
+    draw();
+  }
+  box.addEventListener('input', update);
+  box.addEventListener('blur', close);
+  box.addEventListener('keydown', function (ev) {
+    if (ev.isComposing) return;
+    if (hits.length) {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+        sel = (sel + (ev.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+        draw();
+      } else if (ev.key === 'Enter' || ev.key === 'Tab') pick(sel);
+      else if (ev.key === 'Escape') close();
+      else return;
+      ev.preventDefault();
+    } else if (ev.key === 'Enter' && box.value.trim()) {
+      var m = document.createElement('div'), text = box.value.trim();
+      m.className = 'msg' + (/^[\p{Extended_Pictographic}\u200d\ufe0f\s]{1,9}$/u.test(text) ? ' big' : '');
+      m.textContent = text;
+      msgs.append(m);
+      box.value = '';
+    }
+  });
+})();
+</script>
+</body>
+</html>
