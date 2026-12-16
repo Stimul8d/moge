@@ -16,9 +16,9 @@ Moge is a Mac menu bar app for emoji shortcodes and GIFs. It works in Messages a
 
 - Type `/gif` and some words, for example `/gif facepalm`. A grid of GIFs opens.
 - Press the arrow keys to select a GIF, then press Return to put it in.
-- Add a Klipy API key in the Moge menu first. Moge keeps the key in your keychain.
 
 Moge sends the words after `/gif` to Klipy. It does not send other text.
+Moge is an independent app. Klipy did not make it and does not endorse it.
 
 Moge is off in Slack, Discord, terminals and code editors. Use the menu to change this for the app in front.
 
@@ -30,7 +30,6 @@ You must have macOS 14 or later.
 2. Open Moge. macOS blocks it the first time, because Apple did not notarize it.
 3. Open System Settings, then Privacy & Security. Scroll down and select Open Anyway.
 4. In Privacy & Security, select Accessibility and turn on Moge.
-5. For GIFs, get a free API key from [Klipy](https://partner.klipy.com). Select "Add Klipy Key" in the Moge menu and paste the key.
 
 Moge must have the Accessibility permission, because it reads the keys that you type. It does not store them.
 It keeps a count of the emoji that you pick, to put them higher in the list.
@@ -42,6 +41,11 @@ You can try the emoji list in a browser on [the Moge page](https://stimul8d.gith
 You must have Xcode. Run `./scripts/build.sh --install`. This command copies Moge to `~/Applications` and opens it.
 
 To keep the permission after a rebuild, set `MOGE_SIGN_IDENTITY` to the name of your signing certificate.
+
+The download contains a Klipy key, but this repo does not. For GIFs in your own build, do one of these:
+
+- Set `MOGE_KLIPY_KEY` to your [Klipy](https://partner.klipy.com) key before you run the build script.
+- Select "Add Klipy Key" in the Moge menu and paste the key. Moge keeps it in your keychain.
 
 Run `swift test` to test the search and the shortcode rules.
 

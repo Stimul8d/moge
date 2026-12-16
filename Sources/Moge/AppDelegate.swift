@@ -53,7 +53,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let tone = NSMenuItem(title: "Skin Tone", action: nil, keyEquivalent: "")
         tone.submenu = tones
         menu.addItem(tone)
-        add(Klipy.key == nil ? "Add Klipy Key…" : "Change Klipy Key…", #selector(askForKey), to: menu)
+        if Klipy.builtInKey == nil {
+            add(Klipy.key == nil ? "Add Klipy Key…" : "Change Klipy Key…", #selector(askForKey), to: menu)
+        }
         add("Open at Login", #selector(toggleLogin), to: menu).state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Moge", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))

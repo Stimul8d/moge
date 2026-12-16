@@ -2,8 +2,16 @@
 # Builds dist/Moge.app.
 #   --install  copies it to ~/Applications and opens it
 #   --release  builds for Apple silicon and Intel, and makes dist/Moge.zip
+#
+# GIF search needs a Klipy key. The key comes from MOGE_KLIPY_KEY, or from the keychain item that Moge saves.
+# Never commit the key, because this repo is public.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+klipy_key="${MOGE_KLIPY_KEY:-$(security find-generic-password -s com.sofakaiju.moge -a klipy -w 2>/dev/null || true)}"
+if [ "${1:-}" = "--release" ] && [ -z "$klipy_key" ]; then
+  echo "No Klipy key, so GIF search would not work in this release." >&2
+  exit 1
+fi
 if [ "${1:-}" = "--release" ]; then
   swift build -c release --arch arm64 --arch x86_64
   bin=$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/Moge
@@ -25,12 +33,13 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>CFBundleExecutable</key><string>Moge</string>
 <key>CFBundleIconFile</key><string>Moge</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 </dict></plist>
 P
+[ -z "$klipy_key" ] || plutil -insert MogeKlipyKey -string "$klipy_key" "$app/Contents/Info.plist"
 art=$(mktemp -d)
 trap 'rm -rf "$art"' EXIT
 "$app/Contents/MacOS/Moge" --snapshot "$art"

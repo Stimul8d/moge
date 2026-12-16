@@ -14,6 +14,8 @@ final class Engine {
     /// Goes up with each new shortcode, so a late caret answer cannot open an old pop-up.
     private var session = 0
     private var search: Task<Void, Never>?
+    /// The app being typed in. The screenshot tool can take the focus and give it back.
+    private var typingApp: pid_t?
     /// Answers since Moge opened, so the same words never use a second search.
     private var found: [String: [Gif]] = [:]
 
@@ -27,17 +29,29 @@ final class Engine {
             MainActor.assumeIsolated { self?.handle(type, event) ?? false }
         }
         guard tap.start() else { return false }
+        typingApp = NSWorkspace.shared.frontmostApplication?.processIdentifier
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
-        ) { [weak self] _ in MainActor.assumeIsolated { self?.reset() } }
+        ) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            let pid = app?.processIdentifier
+            let isScreenshot = app?.bundleIdentifier == Screenshot.bundleID
+            MainActor.assumeIsolated {
+                guard let self, !isScreenshot, pid != self.typingApp else { return }
+                self.typingApp = pid
+                self.reset()
+            }
+        }
         return true
     }
 
     private func handle(_ type: CGEventType, _ event: CGEvent) -> Bool {
         guard type == .keyDown else {
-            if !popup.contains(NSEvent.mouseLocation) { reset() }
+            let keep = popup.isShown && (popup.contains(NSEvent.mouseLocation) || Screenshot.covers(event.location))
+            if !keep { reset() }
             return false
         }
+        if Screenshot.isShortcut(event) { return false }
         guard Settings.isOn(in: NSWorkspace.shared.frontmostApplication?.bundleIdentifier) else {
             reset()
             return false

@@ -170,6 +170,8 @@ final class Popup {
         panel.contentView = blur
     }
 
+    var isShown: Bool { panel.isVisible }
+
     func contains(_ point: NSPoint) -> Bool { panel.isVisible && panel.frame.contains(point) }
 
     func show(at caret: NSRect) {

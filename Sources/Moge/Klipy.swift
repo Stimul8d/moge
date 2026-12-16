@@ -12,8 +12,11 @@ enum Klipy {
     // The Klipy rules do not let an app keep copies of GIFs, so nothing goes to the disk cache.
     private static let session = URLSession(configuration: .ephemeral)
 
+    /// The build script adds this key. A copy built from the public source has none.
+    static let builtInKey = Bundle.main.object(forInfoDictionaryKey: "MogeKlipyKey") as? String
+
     // Read once, because the keychain is too slow to ask on each key press.
-    private(set) static var key: String? = readKey()
+    private(set) static var key: String? = builtInKey ?? readKey()
 
     static func search(_ words: String, key: String? = Klipy.key) async throws -> [Gif] {
         guard let key, key.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }) else {
